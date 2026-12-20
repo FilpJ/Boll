@@ -7,7 +7,8 @@ bash RUN.sh
 ```
 ### Windows
 ``` bash
-start RUN.cmd
+launch RUN.cmd
+(STEALTH.bat for sneakymode)
 ```
 ### Example
 <details>
