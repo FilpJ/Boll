@@ -3,3 +3,6 @@ venv/
 log.log
 Mailer.py
 discord_dm.py
+
+__pycache__/
+*.pyc
