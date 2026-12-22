@@ -1,1 +1,1 @@
-start /min RUN.cmd
+start /min EPIC.cmd
