@@ -1,27 +1,27 @@
 # Boll / EpicLogger
 
-En samling små kodprojekt. Huvudprojektet i detta repo är **EpicLogger** – ett enkelt tangentbordstestverktyg i Python.
+A collection of small coding projects. The main project in this repository is **EpicLogger** — a simple Python keyboard-testing tool.
 
-## 1. Syfte
-EpicLogger används för att kontrollera att alla tangenter på ett fysiskt tangentbord registreras. Programmet lyssnar på tangenttryck, visar dem i terminalen och sparar dem i en loggfil.
+## 1. Purpose
+EpicLogger is used to verify that every key on a physical keyboard registers correctly. The program listens for key presses, displays them in the terminal, and saves them to a log file.
 
-## 2. Funktioner
-- Loggar tangenttryck i realtid (terminal + loggfil).
-- Flaggar för hjälp/version och körningsinställningar:
-  - `-h`, `--help` – visar hjälp.
-  - `-v`, `--version` – visar version.
-  - `-o`, `--outfile` – välj loggfil.
-  - `-i`, `--interval` – hur ofta bufferten sparas till fil.
-  - `-q`, `--quiet` – mindre terminaloutput.
-- Miljö-/felkontroller med tydliga felmeddelanden och exit-koder.
-- Fungerar via startscript på Linux och Windows.
+## 2. Features
+- Logs key presses in real time (terminal + log file).
+- Command-line flags for help/version and runtime settings:
+  - `-h`, `--help` — show help.
+  - `-v`, `--version` — show version.
+  - `-o`, `--outfile` — choose the log file path.
+  - `-i`, `--interval` — seconds between saving buffered keys to disk.
+  - `-q`, `--quiet` — reduce terminal output.
+- Environment/error checks with clear error messages and exit codes.
+- Works via launcher scripts on Linux and Windows.
 
-## 3. Installation / krav
-- Python 3.10+ (rekommenderat)
-- `pip` och `venv`
-- Python-paketet `pynput`
+## 3. Installation / requirements
+- Python 3.10+ (recommended)
+- `pip` and `venv`
+- Python package `pynput`
 
-Snabbstart (installerar beroenden i lokal `venv`):
+Quick start (installs dependencies into a local `venv`):
 
 ### Linux
 ```bash
@@ -33,53 +33,53 @@ bash EpicLogger/EPIC.sh
 EpicLogger\EPIC.cmd
 ```
 
-För minimera-läge på Windows: `EpicLogger\STEALTH.bat`.
+For minimized mode on Windows: `EpicLogger\STEALTH.bat`.
 
-## 4. Användning (exempel)
+## 4. Usage (examples)
 ```bash
-# Visa hjälp
+# Show help
 python3 EpicLogger/Epic.py --help
 
-# Visa version
+# Show version
 python3 EpicLogger/Epic.py --version
 
-# Spara till egen fil var 2:a sekund
-python3 EpicLogger/Epic.py --outfile ./min-logg.txt --interval 2
+# Save to a custom file every 2 seconds
+python3 EpicLogger/Epic.py --outfile ./my-log.txt --interval 2
 
-# Kör utan banner/per-key utskrift
+# Run without the banner or per-key output
 python3 EpicLogger/Epic.py --quiet
 ```
 
-Avsluta programmet med `Esc` (eller `Ctrl+C`).
+Press `Esc` to exit (or `Ctrl+C` to interrupt and save).
 
-### Exit-koder
-- `0` – normal avslutning.
-- `1` – körnings-/miljöfel (t.ex. saknad `pynput`, saknade rättigheter, kan inte skriva loggfil).
-- `2` – felaktiga argument/användning (t.ex. `--interval 0`).
+### Exit codes
+- `0` — normal exit.
+- `1` — runtime/environment error (e.g. missing `pynput`, missing permissions, cannot write log file).
+- `2` — invalid usage/arguments (e.g. `--interval 0`).
 
-## 5. Flöde (flödesschema)
+## 5. Flow (flowchart)
 ```mermaid
 flowchart TD
-    A[Start] --> B[Parsa argument]
-    B -->|Ogiltiga argument| X[Exit 2]
-    B -->|OK| C[Importera pynput / kontrollera miljö]
-    C -->|Fel| Y[Felmeddelande + Exit 1]
-    C -->|OK| D[Starta bakgrundstråd för sparning]
-    D --> E[Lyssna på tangenttryck]
-    E --> F[Visa tangent i terminal]
-    F --> G[Lägg i buffert]
-    G --> H{Esc eller Ctrl+C?}
-    H -->|Nej| E
-    H -->|Ja| I[Spara buffert till loggfil]
-    I --> J{Skrivning OK?}
-    J -->|Ja| K[Exit 0]
-    J -->|Nej| Z[Felmeddelande + Exit 1]
+    A[Start] --> B[Parse arguments]
+    B -->|Invalid arguments| X[Exit 2]
+    B -->|OK| C[Import pynput / check environment]
+    C -->|Error| Y[Error message + Exit 1]
+    C -->|OK| D[Start background saver thread]
+    D --> E[Listen for key presses]
+    E --> F[Show key in terminal]
+    F --> G[Append to buffer]
+    G --> H{Esc or Ctrl+C?}
+    H -->|No| E
+    H -->|Yes| I[Save buffer to log file]
+    I --> J{Save succeeded?}
+    J -->|Yes| K[Exit 0]
+    J -->|No| Z[Error message + Exit 1]
 ```
 
-## Skärmdump
-![EpicLogger körning](EpicLogger/Screenshot.png)
+## Screenshot
+![EpicLogger running](EpicLogger/Screenshot.png)
 
-## Projektstruktur
+## Project structure
 ```text
 Boll/
 ├── AGENTS.md
@@ -94,7 +94,7 @@ Boll/
     └── Screenshot.png
 ```
 
-## Vidare läsning
-- Projekt-detaljer: [EpicLogger/README.md](./EpicLogger/README.md)
+## Further reading
+- Project details: [EpicLogger/README.md](./EpicLogger/README.md)
 - Vision: [VISION.md](./VISION.md)
-- Arbetsguide för bidragsgivare/agenter: [AGENTS.md](./AGENTS.md)
+- Contributor/agent guide: [AGENTS.md](./AGENTS.md)

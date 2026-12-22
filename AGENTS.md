@@ -8,7 +8,7 @@ Guide for humans and coding agents working in this repository.
 - Purpose: educational keyboard-testing tool that logs key presses locally to terminal and a log file.
 
 ## Repo layout
-- `README.md` — repo overview
+- `README.md` — repository overview
 - `VISION.md` — project purpose and direction
 - `EpicLogger/Epic.py` — main Python program
 - `EpicLogger/EPIC.sh` — Linux/macOS launcher (creates venv, installs deps, runs)

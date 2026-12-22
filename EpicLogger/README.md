@@ -1,25 +1,25 @@
 # EpicLogger
 
-> Endast för utbildningssyfte / tangentbordstestning. EpicLogger sparar tangenttryck **lokalt** i en loggfil för att verifiera att ett tangentbord fungerar.
+> For educational / keyboard-testing purposes only. EpicLogger saves key presses **locally** to a log file to verify that a keyboard works.
 
-## Syfte
-EpicLogger är ett enkelt Python-verktyg som lyssnar på tangenttryck globalt, skriver ut dem i terminalen och sparar dem periodiskt till en loggfil. Det är användbart för att kontrollera att alla tangenter på ett fysiskt tangentbord registreras.
+## Purpose
+EpicLogger is a small Python tool that listens for key presses globally, prints them to the terminal, and periodically saves them to a log file. It is useful for checking that every key on a physical keyboard registers correctly.
 
-## Funktioner
-- Realtidsvisning av tangenttryck i terminalen.
-- Periodisk sparning till loggfil (buffrad skrivning).
-- CLI-flaggor:
-  - `-h, --help` visa hjälp
-  - `-v, --version` visa version
-  - `-o, --outfile` ange loggfil
-  - `-i, --interval` ange sparintervall i sekunder
-  - `-q, --quiet` kör utan banner/per-tangent utskrift
-- Miljö-/felkontroller med tydliga felmeddelanden och exit-koder.
-- Startscript för Linux och Windows.
+## Features
+- Real-time display of key presses in the terminal.
+- Periodic saving to a log file (buffered writes).
+- CLI flags:
+  - `-h, --help` — show help
+  - `-v, --version` — show version
+  - `-o, --outfile` — set the log file path
+  - `-i, --interval` — save interval in seconds
+  - `-q, --quiet` — run without the banner or per-key output
+- Environment/error checks with clear error messages and exit codes.
+- Launcher scripts for Linux and Windows.
 
-## Installation / krav
-- Python 3.10+ rekommenderas
-- `pynput` (installeras automatiskt av startscriptet)
+## Installation / requirements
+- Python 3.10+ recommended
+- `pynput` (installed automatically by the launcher scripts)
 
 ### Linux
 ```bash
@@ -31,56 +31,56 @@ bash EPIC.sh
 EPIC.cmd
 ```
 
-`STEALTH.bat` startar `EPIC.cmd` minimerat (Windows).
+`STEALTH.bat` starts `EPIC.cmd` minimized (Windows).
 
-## Användning
-Kör via startscript (rekommenderat), eller direkt med Python:
+## Usage
+Run via the launcher scripts (recommended), or directly with Python:
 
 ```bash
-# Hjälp och version
+# Help and version
 python3 Epic.py --help
 python3 Epic.py --version
 
-# Egen loggfil och sparintervall
+# Custom log file and save interval
 python3 Epic.py --outfile ./my-log.txt --interval 2
 
-# Tyst läge (fortfarande loggning till fil)
+# Quiet mode (still logs to file)
 python3 Epic.py --quiet --outfile ./my-log.txt
 ```
 
-Avsluta med `Esc` (normal avslutning) eller `Ctrl+C` (avbryter och sparar bufferten).
+Exit with `Esc` (normal exit) or `Ctrl+C` (interrupt and flush the buffer).
 
-### Exit-koder
-- `0` = normal avslutning
-- `1` = körnings-/miljöfel (t.ex. saknad dependency, behörighetsproblem, filskrivningsfel)
-- `2` = felaktig användning/argument (t.ex. ogiltigt `--interval`)
+### Exit codes
+- `0` — normal exit
+- `1` — runtime/environment error (e.g. missing dependency, permissions issue, file write error)
+- `2` — invalid usage/arguments (e.g. invalid `--interval`)
 
-## Flödesschema
+## Flowchart
 ```mermaid
 flowchart TD
-    A[Starta EpicLogger] --> B[Parsa CLI-argument]
-    B -->|Fel argument| B1[Visa argparse-fel\nExit 2]
-    B -->|OK| C[Importera pynput]
-    C -->|Saknas/fel| C1[Visa felmeddelande\nExit 1]
-    C -->|OK| D[Kontrollera loggfil/miljö]
-    D -->|Kan inte skriva| D1[Visa felmeddelande\nExit 1]
-    D -->|OK| E[Starta saver-tråd]
-    E --> F[Lyssna på tangenttryck]
-    F --> G[Tryck registreras]
-    G --> H[Skriv till terminal (om ej quiet)]
-    H --> I[Lägg i buffert]
+    A[Start EpicLogger] --> B[Parse CLI arguments]
+    B -->|Invalid arguments| B1[Show argparse error\nExit 2]
+    B -->|OK| C[Import pynput]
+    C -->|Missing/failed| C1[Show error message\nExit 1]
+    C -->|OK| D[Check log file / environment]
+    D -->|Cannot write| D1[Show error message\nExit 1]
+    D -->|OK| E[Start saver thread]
+    E --> F[Listen for key presses]
+    F --> G[Key registered]
+    G --> H[Print to terminal unless quiet]
+    H --> I[Append to buffer]
     I --> J{Esc / Ctrl+C?}
-    J -->|Nej| F
-    J -->|Ja| K[Stoppa tråd + spara buffert]
-    K --> L{Sparning OK?}
-    L -->|Ja| M[Exit 0]
-    L -->|Nej| N[Visa felmeddelande\nExit 1]
+    J -->|No| F
+    J -->|Yes| K[Stop thread + save buffer]
+    K --> L{Save succeeded?}
+    L -->|Yes| M[Exit 0]
+    L -->|No| N[Show error message\nExit 1]
 ```
 
-## Exempel / skärmdump
+## Example / screenshot
 ![EpicLogger screenshot](Screenshot.png)
 
-## Felsökning
-- **`Could not import 'pynput'`**: kör `EPIC.sh`/`EPIC.cmd` så dependencies installeras, eller installera manuellt med `pip install pynput`.
-- **Kan inte skriva loggfil**: kontrollera att sökvägen finns och att du har skrivrättigheter.
-- **Linux-behörighet/Wayland**: global tangentavläsning kan krävas extra behörigheter beroende på miljö. Kör i en vanlig X11-session eller ge nödvändiga rättigheter.
+## Troubleshooting
+- **`Could not import 'pynput'`**: run `EPIC.sh`/`EPIC.cmd` so dependencies are installed, or install manually with `pip install pynput`.
+- **Cannot write log file**: make sure the directory exists and you have write permissions.
+- **Linux permissions / Wayland**: global key listening may require extra permissions depending on the environment. Run in a standard X11 session or grant the required access.

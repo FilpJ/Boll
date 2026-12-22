@@ -1,26 +1,26 @@
 # VISION — EpicLogger
 
-## Syfte
-EpicLogger är ett litet, tydligt och plattformsoberoende verktyg för att testa att alla tangenter på ett fysiskt tangentbord registreras korrekt. Projektet ska vara enkelt nog att förstå för nybörjare, men ändå tillräckligt robust för att användas i praktiken vid felsökning av tangentbord.
+## Purpose
+EpicLogger is a small, clear, cross-platform tool for testing that every key on a physical keyboard registers correctly. It should be simple enough for beginners to understand, yet robust enough for practical keyboard troubleshooting.
 
-## Mål
-- **Pålitlig tangenttestning:** visa varje tangenttryck direkt i terminalen och spara dem i en loggfil.
-- **Låg tröskel att köra:** kunna startas med ett kommando på Linux och Windows.
-- **Tydlig felsökning:** ge begripliga felmeddelanden och tydliga exit-koder när något går fel (t.ex. saknad dependency, saknade rättigheter, ogiltig sökväg).
-- **Utbyggbart:** vara enkel att vidareutveckla med fler flaggor/funktioner utan att göra koden svår att läsa.
+## Goals
+- **Reliable keyboard testing:** show each key press immediately in the terminal and save it to a log file.
+- **Low barrier to run:** startable with a single command on Linux and Windows.
+- **Clear troubleshooting:** provide understandable error messages and explicit exit codes when something goes wrong (e.g. missing dependency, missing permissions, invalid path).
+- **Extensible:** easy to extend with more flags/features without making the code hard to read.
 
-## Målgrupp
-- Studenter som behöver ett enkelt verktyg för att verifiera hårdvara.
-- Utvecklare/användare som snabbt vill felsöka ett tangentbord.
-- Bidragsgivare som vill öva på Git/GitHub-arbetsflöde i ett litet Python-projekt.
+## Target audience
+- Students who need a simple tool to verify hardware.
+- Developers/users who want to quickly troubleshoot a keyboard.
+- Contributors practicing a Git/GitHub workflow in a small Python project.
 
-## Avgränsningar
-- EpicLogger är ett **tangenttestningsverktyg**, inte en dold keylogger.
-- Projektet samlar bara tangenttryck lokalt under en körning och sparar till en lokal loggfil som användaren själv kontrollerar.
-- Ingen nätverkskommunikation, ingen fjärröverföring och ingen bakgrundsinstallation.
+## Scope / boundaries
+- EpicLogger is a **keyboard-testing tool**, not a covert keylogger.
+- It only collects key presses locally during a run and saves to a local log file controlled by the user.
+- No network communication, no remote transfer, and no background installation.
 
-## Framtida riktning
-- Tydligare sessionssammanfattning (antal tangenter, start/slut, filväg).
-- Möjlighet att filtrera/markera specialtangenter.
-- Enkel testning (enhetstester för argumentvalidering och loggformatering).
-- Förbättrad dokumentation med fler exempel och felsökningsfall.
+## Future direction
+- Clearer session summary (key count, start/end, file path).
+- Ability to filter/highlight special keys.
+- Basic automated testing (unit tests for argument validation and log formatting).
+- Improved documentation with more examples and troubleshooting cases.
