@@ -1,0 +1,65 @@
+# AGENTS.md
+
+Guide for humans and coding agents working in this repository.
+
+## Project overview
+- Repository: `Boll`
+- Main project: `EpicLogger/` (Python keyboard tester)
+- Purpose: educational keyboard-testing tool that logs key presses locally to terminal and a log file.
+
+## Repo layout
+- `README.md` — repo overview
+- `VISION.md` — project purpose and direction
+- `EpicLogger/Epic.py` — main Python program
+- `EpicLogger/EPIC.sh` — Linux/macOS launcher (creates venv, installs deps, runs)
+- `EpicLogger/EPIC.cmd` — Windows launcher
+- `EpicLogger/STEALTH.bat` — Windows launcher that starts `EPIC.cmd` minimized
+- `EpicLogger/README.md` — project documentation (usage, flags, flowchart, screenshot)
+- `EpicLogger/log.log` — local runtime output (ignored by git)
+
+## Working rules
+- Keep changes small and focused.
+- Do not commit local/runtime artifacts (`venv/`, `log.log`, `__pycache__/`).
+- Prefer updating docs when CLI behavior changes.
+- Preserve cross-platform behavior (Linux + Windows launch scripts).
+- Treat this as a keyboard-testing/educational tool only; do not add exfiltration, stealth persistence, or remote data-sending features.
+
+## Setup and run
+### Linux
+```bash
+bash EpicLogger/EPIC.sh
+```
+
+### Windows
+```bat
+EpicLogger\EPIC.cmd
+```
+
+## Useful commands
+```bash
+# Syntax check
+python3 -m py_compile EpicLogger/Epic.py
+
+# Shell script syntax check
+bash -n EpicLogger/EPIC.sh
+
+# Show CLI help
+python3 EpicLogger/Epic.py --help
+
+# Run with custom output/interval
+python3 EpicLogger/Epic.py --outfile /tmp/epiclog.txt --interval 2
+```
+
+## Manual test checklist
+1. Run `python3 EpicLogger/Epic.py --help` and confirm flags are shown.
+2. Run `python3 EpicLogger/Epic.py --version` and confirm version prints.
+3. Start the program and press a few keys; confirm terminal output.
+4. Press `Esc`; confirm program exits cleanly and log file is written.
+5. Test invalid args (e.g. `--interval 0`) and confirm a clear error + non-zero exit.
+6. Test bad output path (e.g. `--outfile /nope/log.txt`) and confirm a clear error + non-zero exit.
+
+## Git / PR expectations
+- Create a branch per change.
+- Write clear commit messages.
+- PRs should include: purpose, what changed, how it was tested, and linked issue.
+- For school submission: include issues/PRs covering own work, partner contribution, and AI-assisted contribution as required by the course.
