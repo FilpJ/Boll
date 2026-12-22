@@ -1,5 +1,4 @@
-!--!--! ENDAST FÖR UTBILDNINGSSYFTE !--!--!
-en helt laglig och OFARLIG logger som sparar tangenttryck i en loggfil.
+!--!--! FOR EDUCATIONAL PURPOSES ONLY !--!--!
 
 a light "keylogger" script that silently records keyboard inputs and saves it to a logfile (log.log)
 the script saves cached inputs to the logfile every 10 seconds and/or on exit.
