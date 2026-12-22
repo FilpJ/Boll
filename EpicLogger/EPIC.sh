@@ -41,4 +41,4 @@ venv/bin/python3 -m pip install pynput --quiet
 
 # 5. Run the script
 echo "=== Starting keyboard tester ==="
-venv/bin/python3 Epic.py
+venv/bin/python3 Epic.py "$@"

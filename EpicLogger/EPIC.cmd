@@ -35,7 +35,7 @@ venv\Scripts\python.exe -m pip install pynput --quiet
 
 REM 4. Run the script
 echo === Starting keyboard tester ===
-venv\Scripts\python.exe Epic.py
+venv\Scripts\python.exe Epic.py %*
 
 echo.
 pause
