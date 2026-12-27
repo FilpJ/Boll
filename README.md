@@ -1,27 +1,9 @@
 # EpicLogger
 
-This repository contains **EpicLogger**, a Python keyboard-testing tool that logs key presses locally to the terminal and a log file.
+This repository (`Boll`) contains **EpicLogger**, a Python keyboard-testing tool for authorized educational use. It logs key presses locally to the terminal and a shared log file.
 
-## 1. Purpose
-EpicLogger is used to verify that every key on a physical keyboard registers correctly. The program listens for key presses, displays them in the terminal, and saves them to a log file.
-
-## 2. Features
-- Logs key presses in real time (terminal + log file).
-- Command-line flags for help/version and runtime settings:
-  - `-h`, `--help` — show help.
-  - `-v`, `--version` — show version.
-  - `-o`, `--outfile` — choose the log file path.
-  - `-i`, `--interval` — seconds between saving buffered keys to disk.
-  - `-q`, `--quiet` — reduce terminal output.
-- Environment/error checks with clear error messages and exit codes.
-- Works via launcher scripts on Linux and Windows.
-
-## 3. Installation / requirements
-- Python 3.10+ (recommended)
-- `pip` and `venv`
-- Python package `pynput`
-
-Quick start (installs dependencies into a local `venv`):
+## Quick start
+The launchers create a local `venv` and install `pynput` automatically.
 
 ### Linux
 ```bash
@@ -33,64 +15,11 @@ bash EpicLogger/EPIC.sh
 EpicLogger\EPIC.cmd
 ```
 
-## 4. Usage (examples)
-these examples are for Linux, in Windows replace "bash EPIC.sh" with "EPIC.cmd" - run in powershell or cmd.
-```bash
-# Show help
-bash EPIC.sh --help
+Python 3.10+ is required (Windows: install manually with "Add Python to PATH"; Linux/apt can install it automatically). See the project docs for full prerequisites and troubleshooting.
 
-# Show version
-bash EPIC.sh --version
-
-# Save to a custom file every 2 seconds
-bash EPIC.sh --outfile ./my-log.txt --interval 2
-
-# Run without the banner or per-key output
-bash EPIC.sh --quiet
-```
-
-Press `Esc` to exit (or `Ctrl+C` to interrupt and save).
-
-### Exit codes
-- `0` — normal exit.
-- `1` — runtime/environment error (e.g. missing `pynput`, missing permissions, cannot write log file).
-- `2` — invalid usage/arguments (e.g. `--interval 0`).
-
-## 5. Flow (flowchart)
-```mermaid
-flowchart LR
-    A[Parse CLI args] -->|invalid| E2[Error + Exit 2]
-    A -->|ok| B[Import pynput + check log path]
-    B -->|error| E1[Error + Exit 1]
-    B -->|ok| C[Write session marker]
-    C --> D[Start session]
-
-    D --> L[Listener<br/>buffer keys, print unless quiet]
-    D --> S[Saver thread<br/>flush buffer every interval]
-    L -->|Esc / Ctrl+C| F[Stop saver + final flush]
-    S -->|on stop| F
-    F -->|ok| OK[Exit 0]
-    F -->|error| E1
-```
-
-## Screenshot
-![EpicLogger running](EpicLogger/Screenshot.png)
-
-## Project structure
-```text
-Boll/
-├── AGENTS.md
-├── VISION.md
-├── README.md
-└── EpicLogger/
-    ├── Epic.py
-    ├── EPIC.sh
-    ├── EPIC.cmd
-    ├── README.md
-    └── Screenshot.png
-```
-
-## Further reading
-- Project details: [EpicLogger/README.md](./EpicLogger/README.md)
+## Links
+- Full documentation (setup, flags, usage, log format, flowchart): [EpicLogger/README.md](./EpicLogger/README.md)
 - Vision: [VISION.md](./VISION.md)
 - Contributor/agent guide: [AGENTS.md](./AGENTS.md)
+
+![EpicLogger running](EpicLogger/Screenshot.png)
