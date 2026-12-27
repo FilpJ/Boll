@@ -28,12 +28,12 @@ Quick start (installs dependencies into a local `venv`):
 
 ### Linux
 ```bash
-bash EPIC.sh
+bash EpicLogger/EPIC.sh
 ```
 
 ### Windows
 ```bat
-EPIC.cmd
+EpicLogger/EPIC.cmd
 ```
 
 ## 4. Usage (examples)
@@ -91,8 +91,21 @@ flowchart LR
     F -->|ok| OK[Exit 0]
     F -->|error| E1
 ```
-## Example / screenshot
-![EpicLogger screenshot](Screenshot.png)
+## Example / screenshots
+<details>
+<summary>Show Linux screenshot</summary>
+
+![Screenshot 1](dumpL.png)
+
+</details>
+
+<details>
+<summary>Show Windows screenshot</summary>
+
+![Screenshot 2](dumpW.png)
+
+</details>
+
 
 ## Troubleshooting
 - **`Could not import 'pynput'`**: run `EPIC.sh`/`EPIC.cmd` so dependencies are installed, or install manually with `pip install pynput`.
