@@ -34,18 +34,19 @@ EpicLogger\EPIC.cmd
 ```
 
 ## 4. Usage (examples)
+these examples are for Linux, in Windows replace "bash EPIC.sh" with "EPIC.cmd" - run in powershell or cmd.
 ```bash
 # Show help
-python3 EpicLogger/Epic.py --help
+bash EPIC.sh --help
 
 # Show version
-python3 EpicLogger/Epic.py --version
+bash EPIC.sh --version
 
 # Save to a custom file every 2 seconds
-python3 EpicLogger/Epic.py --outfile ./my-log.txt --interval 2
+bash EPIC.sh --outfile ./my-log.txt --interval 2
 
 # Run without the banner or per-key output
-python3 EpicLogger/Epic.py --quiet
+bash EPIC.sh --quiet
 ```
 
 Press `Esc` to exit (or `Ctrl+C` to interrupt and save).
