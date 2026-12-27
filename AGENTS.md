@@ -13,7 +13,6 @@ Guide for humans and coding agents working in this repository.
 - `EpicLogger/Epic.py` — main Python program
 - `EpicLogger/EPIC.sh` — Linux/macOS launcher (creates venv, installs deps, runs)
 - `EpicLogger/EPIC.cmd` — Windows launcher
-- `EpicLogger/STEALTH.bat` — Windows launcher that starts `EPIC.cmd` minimized
 - `EpicLogger/README.md` — project documentation (usage, flags, flowchart, screenshot)
 - `EpicLogger/log.log` — local runtime output (ignored by git)
 
@@ -22,7 +21,7 @@ Guide for humans and coding agents working in this repository.
 - Do not commit local/runtime artifacts (`venv/`, `log.log`, `__pycache__/`).
 - Prefer updating docs when CLI behavior changes.
 - Preserve cross-platform behavior (Linux + Windows launch scripts).
-- Treat this as a keyboard-testing/educational tool only; do not add exfiltration, stealth persistence, or remote data-sending features.
+- Treat this as a keyboard-testing/educational tool only; do not add exfiltration, hidden/background persistence, or remote data-sending features.
 
 ## Setup and run
 ### Linux

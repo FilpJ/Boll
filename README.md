@@ -1,6 +1,6 @@
-# Boll / EpicLogger
+# EpicLogger
 
-A collection of small coding projects. The main project in this repository is **EpicLogger** — a simple Python keyboard-testing tool.
+This repository contains **EpicLogger**, a Python keyboard-testing tool that logs key presses locally to the terminal and a log file.
 
 ## 1. Purpose
 EpicLogger is used to verify that every key on a physical keyboard registers correctly. The program listens for key presses, displays them in the terminal, and saves them to a log file.
@@ -32,8 +32,6 @@ bash EpicLogger/EPIC.sh
 ```bat
 EpicLogger\EPIC.cmd
 ```
-
-For minimized mode on Windows: `EpicLogger\STEALTH.bat`.
 
 ## 4. Usage (examples)
 ```bash
@@ -89,7 +87,6 @@ Boll/
     ├── Epic.py
     ├── EPIC.sh
     ├── EPIC.cmd
-    ├── STEALTH.bat
     ├── README.md
     └── Screenshot.png
 ```
