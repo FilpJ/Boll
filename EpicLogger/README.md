@@ -31,8 +31,6 @@ bash EPIC.sh
 EPIC.cmd
 ```
 
-`STEALTH.bat` starts `EPIC.cmd` minimized (Windows).
-
 ## Usage
 Run via the launcher scripts (recommended), or directly with Python:
 
