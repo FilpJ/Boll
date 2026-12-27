@@ -60,5 +60,23 @@ python3 EpicLogger/Epic.py --outfile /tmp/epiclog.txt --interval 2
 ## Git / PR expectations
 - Create a branch per change.
 - Write clear commit messages.
+- PR titles should be short and describe the change.
 - PRs should include: purpose, what changed, how it was tested, and linked issue.
 - For school submission: include issues/PRs covering own work, partner contribution, and AI-assisted contribution as required by the course.
+
+### PR description template
+Always use this template for PR descriptions:
+
+```markdown
+## Purpose
+[What changed and why].
+
+## Created by
+Filip J
+
+## AI usage
+[Tool] was used to [what]. / No AI was used.
+
+## Tests before PR
+- [what you tested and the result]
+```
