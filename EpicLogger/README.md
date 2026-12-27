@@ -16,6 +16,8 @@ EpicLogger is a small Python tool that listens for key presses globally, prints 
   - `-q, --quiet` — run without the banner or per-key output
 - Environment/error checks with clear error messages and exit codes.
 - Launcher scripts for Linux and Windows.
+- Startup notices for explicitly chosen flags and a key-count summary on exit.
+- Session markers in the log file so consecutive runs in the same file stay distinguishable.
 
 ## Installation / requirements
 - Python 3.10+ recommended
@@ -47,6 +49,22 @@ python3 Epic.py --quiet --outfile ./my-log.txt
 ```
 
 Exit with `Esc` (normal exit) or `Ctrl+C` (interrupt and flush the buffer).
+
+Startup prints a short notice for each flag you pass (for example,
+`Starting in quiet mode...`). Quiet mode only suppresses the banner and
+per-key output; errors are still printed to stderr so write failures are
+never silent.
+
+All sessions append to the same log file (`log.log` by default, or the
+path given with `--outfile`). Each run begins with a session marker row,
+for example:
+
+```text
+=== Session 1 | 2026-12-27 14:30:00 ===
+2026-12-27 14:30:04.123  a
+=== Session 2 | 2026-12-27 14:35:12 ===
+2026-12-27 14:35:15.001  Key.space
+```
 
 ### Exit codes
 - `0` — normal exit
