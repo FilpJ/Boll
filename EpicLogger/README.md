@@ -1,27 +1,30 @@
 # EpicLogger
 
-> For educational / keyboard-testing purposes only. EpicLogger saves key presses **locally** to a log file to verify that a keyboard works.
+> For educational / keyboard-testing purposes only. EpicLogger saves key presses **locally** to a log file to verify that a keyboard works. 
+!NOT TO BE USED AS MALWARE!
 
-## Purpose
+## 1. Purpose
 EpicLogger is a small Python tool that listens for key presses globally, prints them to the terminal, and periodically saves them to a log file. It is useful for checking that every key on a physical keyboard registers correctly.
 
-## Features
-- Real-time display of key presses in the terminal.
-- Periodic saving to a log file (buffered writes).
-- CLI flags:
-  - `-h, --help` — show help
-  - `-v, --version` — show version
-  - `-o, --outfile` — set the log file path
-  - `-i, --interval` — save interval in seconds
-  - `-q, --quiet` — run without the banner or per-key output
+## 2. Features
+- Logs key presses in real time (terminal + log file).
+- Command-line flags for help/version and runtime settings:
+  - `-h`, `--help` — show help.
+  - `-v`, `--version` — show version.
+  - `-o`, `--outfile` — choose the log file path.
+  - `-i`, `--interval` — seconds between saving buffered keys to disk.
+  - `-q`, `--quiet` — reduce terminal output.
 - Environment/error checks with clear error messages and exit codes.
 - Launcher scripts for Linux and Windows.
 - Startup notices for explicitly chosen flags and a key-count summary on exit.
 - Session markers in the log file so consecutive runs in the same file stay distinguishable.
 
-## Installation / requirements
-- Python 3.10+ recommended
+## 3. Installation / requirements
+- Python 3.10+ (recommended)
+- `pip` and `venv`
 - `pynput` (installed automatically by the launcher scripts)
+
+Quick start (installs dependencies into a local `venv`):
 
 ### Linux
 ```bash
@@ -33,19 +36,20 @@ bash EPIC.sh
 EPIC.cmd
 ```
 
-## Usage
-Run via the launcher scripts (recommended), or directly with Python:
-
+## 4. Usage (examples)
+these examples are for Linux, in Windows replace "bash EPIC.sh" with "EPIC.cmd" - run in powershell or cmd.
 ```bash
-# Help and version
-python3 Epic.py --help
-python3 Epic.py --version
+# Show help
+bash EPIC.sh --help
 
-# Custom log file and save interval
-python3 Epic.py --outfile ./my-log.txt --interval 2
+# Show version
+bash EPIC.sh --version
 
-# Quiet mode (still logs to file)
-python3 Epic.py --quiet --outfile ./my-log.txt
+# Save to a custom file every 2 seconds
+bash EPIC.sh --outfile ./my-log.txt --interval 2
+
+# Run without the banner or per-key output
+bash EPIC.sh --quiet
 ```
 
 Exit with `Esc` (normal exit) or `Ctrl+C` (interrupt and flush the buffer).
@@ -67,13 +71,26 @@ for example:
 ```
 
 ### Exit codes
-- `0` — normal exit
-- `1` — runtime/environment error (e.g. missing dependency, permissions issue, file write error)
-- `2` — invalid usage/arguments (e.g. invalid `--interval`)
+- `0` — normal exit.
+- `1` — runtime/environment error (e.g. missing `pynput`, missing permissions, cannot write log file).
+- `2` — invalid usage/arguments (e.g. `--interval 0`).
 
-## Flowchart
-See the [flowchart in the root README](../README.md#5-flow-flowchart) for the full startup, listener/saver, and shutdown flow.
+## 5. Flow (flowchart)
+```mermaid
+flowchart LR
+    A[Parse CLI args] -->|invalid| E2[Error + Exit 2]
+    A -->|ok| B[Import pynput + check log path]
+    B -->|error| E1[Error + Exit 1]
+    B -->|ok| C[Write session marker]
+    C --> D[Start session]
 
+    D --> L[Listener<br/>buffer keys, print unless quiet]
+    D --> S[Saver thread<br/>flush buffer every interval]
+    L -->|Esc / Ctrl+C| F[Stop saver + final flush]
+    S -->|on stop| F
+    F -->|ok| OK[Exit 0]
+    F -->|error| E1
+```
 ## Example / screenshot
 ![EpicLogger screenshot](Screenshot.png)
 
