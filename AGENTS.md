@@ -80,3 +80,5 @@ Filip J
 ## Tests before PR
 - [what you tested and the result]
 ```
+
+After implementing a change, always include a copy-paste-ready PR title and description in the terminal response, using the PR description template above so it can be pasted directly into GitHub.
