@@ -57,21 +57,19 @@ Press `Esc` to exit (or `Ctrl+C` to interrupt and save).
 
 ## 5. Flow (flowchart)
 ```mermaid
-flowchart TD
-    A[Start] --> B[Parse arguments]
-    B -->|Invalid arguments| X[Exit 2]
-    B -->|OK| C[Import pynput / check environment]
-    C -->|Error| Y[Error message + Exit 1]
-    C -->|OK| D[Start background saver thread]
-    D --> E[Listen for key presses]
-    E --> F[Show key in terminal]
-    F --> G[Append to buffer]
-    G --> H{Esc or Ctrl+C?}
-    H -->|No| E
-    H -->|Yes| I[Save buffer to log file]
-    I --> J{Save succeeded?}
-    J -->|Yes| K[Exit 0]
-    J -->|No| Z[Error message + Exit 1]
+flowchart LR
+    A[Parse CLI args] -->|invalid| E2[Error + Exit 2]
+    A -->|ok| B[Import pynput + check log path]
+    B -->|error| E1[Error + Exit 1]
+    B -->|ok| C[Write session marker]
+    C --> D[Start session]
+
+    D --> L[Listener<br/>buffer keys, print unless quiet]
+    D --> S[Saver thread<br/>flush buffer every interval]
+    L -->|Esc / Ctrl+C| F[Stop saver + final flush]
+    S -->|on stop| F
+    F -->|ok| OK[Exit 0]
+    F -->|error| E1
 ```
 
 ## Screenshot

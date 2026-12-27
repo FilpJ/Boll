@@ -72,26 +72,7 @@ for example:
 - `2` — invalid usage/arguments (e.g. invalid `--interval`)
 
 ## Flowchart
-```mermaid
-flowchart TD
-    A[Start EpicLogger] --> B[Parse CLI arguments]
-    B -->|Invalid arguments| B1[Show argparse error\nExit 2]
-    B -->|OK| C[Import pynput]
-    C -->|Missing/failed| C1[Show error message\nExit 1]
-    C -->|OK| D[Check log file / environment]
-    D -->|Cannot write| D1[Show error message\nExit 1]
-    D -->|OK| E[Start saver thread]
-    E --> F[Listen for key presses]
-    F --> G[Key registered]
-    G --> H[Print to terminal unless quiet]
-    H --> I[Append to buffer]
-    I --> J{Esc / Ctrl+C?}
-    J -->|No| F
-    J -->|Yes| K[Stop thread + save buffer]
-    K --> L{Save succeeded?}
-    L -->|Yes| M[Exit 0]
-    L -->|No| N[Show error message\nExit 1]
-```
+See the [flowchart in the root README](../README.md#5-flow-flowchart) for the full startup, listener/saver, and shutdown flow.
 
 ## Example / screenshot
 ![EpicLogger screenshot](Screenshot.png)

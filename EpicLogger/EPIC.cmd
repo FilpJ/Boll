@@ -1,18 +1,19 @@
 @echo off
 cd /d "%~dp0"
 
-echo === Keyboard Tester: preparing environment ===
+REM ANSI-style colors via PowerShell (cmd.exe has no portable ANSI support).
+powershell -NoProfile -Command "Write-Host '=== Keyboard Tester: preparing environment ===' -ForegroundColor Cyan"
 
 REM 1. Check if Python exists
 where python >nul 2>nul
 if %errorlevel% neq 0 (
     where py >nul 2>nul
     if %errorlevel% neq 0 (
-        echo Python was not found on this computer.
+        powershell -NoProfile -Command "Write-Host 'Python was not found on this computer.' -ForegroundColor Red"
         echo.
-        echo Opening Python's download page. Install Python,
-        echo make sure to check "Add Python to PATH" in the installer,
-        echo and then run this file again.
+        powershell -NoProfile -Command "Write-Host 'Opening Python''s download page. Install Python,' -ForegroundColor Red"
+        powershell -NoProfile -Command "Write-Host 'make sure to check Add Python to PATH in the installer,' -ForegroundColor Red"
+        powershell -NoProfile -Command "Write-Host 'and then run this file again.' -ForegroundColor Red"
         start https://www.python.org/downloads/
         pause
         exit /b 1
@@ -29,12 +30,12 @@ if not exist venv\Scripts\python.exe (
 )
 
 REM 3. Install dependencies
-echo Installing dependencies...
+powershell -NoProfile -Command "Write-Host 'Installing dependencies...' -ForegroundColor DarkYellow"
 venv\Scripts\python.exe -m pip install --upgrade pip --quiet
 venv\Scripts\python.exe -m pip install pynput --quiet
 
 REM 4. Run the script
-echo === Starting keyboard tester ===
+powershell -NoProfile -Command "Write-Host '=== Starting keyboard tester ===' -ForegroundColor Yellow"
 venv\Scripts\python.exe Epic.py %*
 
 echo.
