@@ -6,9 +6,9 @@ powershell -NoProfile -Command "Write-Host '=== Keyboard Tester: preparing envir
 
 REM 1. Check if Python exists
 where python >nul 2>nul
-if %errorlevel% neq 0 (
+if errorlevel 1 (
     where py >nul 2>nul
-    if %errorlevel% neq 0 (
+    if errorlevel 1 (
         powershell -NoProfile -Command "Write-Host 'Python was not found on this computer.' -ForegroundColor Red"
         echo.
         powershell -NoProfile -Command "Write-Host 'Opening Python''s download page. Install Python,' -ForegroundColor Red"
