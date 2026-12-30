@@ -14,9 +14,13 @@ EpicLogger is a small Python tool that listens for key presses globally, prints 
   - `-o`, `--outfile` — choose the log file path.
   - `-i`, `--interval` — seconds between saving buffered keys to disk.
   - `--max-keys N` — stop automatically after `N` logged keys (no `Esc` needed).
+  - `--format text|jsonl` — choose plain-text lines (default) or JSON Lines logging.
+  - `--check` — validate flags and log file readiness without starting the listener, then exit.
   - `-q`, `--quiet` — reduce terminal output.
 - Environment/error checks with clear error messages and exit codes.
 - Owner-only log permissions on Linux/macOS (`0600`, set at startup before any keys are written).
+- Two log formats: classic `text` or machine-readable `jsonl` (one JSON object per line).
+- Headless `--check` dry-run that needs neither `pynput` nor a display server.
 - Launcher scripts for Linux and Windows.
 - Startup notices for explicitly chosen flags and a key-count summary on exit.
 - Session markers in the log file so consecutive runs in the same file stay distinguishable.
@@ -55,6 +59,12 @@ bash EPIC.sh --quiet
 
 # Test exactly 5 keys and stop automatically without pressing Esc
 bash EPIC.sh --max-keys 5 --outfile ./check.log
+
+# Write JSON Lines output (machine-readable log)
+bash EPIC.sh --format jsonl --outfile ./keys.jsonl --max-keys 5
+
+# Validate flags and log file path without starting the listener
+bash EPIC.sh --check --outfile ./keys.jsonl --format jsonl
 ```
 
 Exit with `Esc` (normal exit), `Ctrl+C` (interrupt and flush the buffer), or automatically once `--max-keys N` keys have been logged.
@@ -79,18 +89,49 @@ for example:
 2026-12-27 14:35:15.001  Key.space
 ```
 
+### `--format text|jsonl` (log formats)
+- **`text` (default):** The classic human-readable format shown above (`=== Session N | ... ===` headers and `YYYY-MM-DD HH:MM:SS.mmm  <key>` lines). Omitting `--format` or passing `--format text` behaves identically to previous versions.
+- **`jsonl` (JSON Lines):** Each line is a standalone UTF-8 JSON object (`json.loads`-parseable), making logs easy to process with `jq` or Python. Session numbers increment across runs (`session: 1`, `session: 2`, ...); non-JSON or unrelated lines already present in the file are ignored when counting sessions.
+
+Example `jsonl` session (`--format jsonl --max-keys 2 --outfile keys.jsonl`):
+
+```json
+{"type": "session_start", "session": 1, "timestamp": "2026-12-30T20:50:01.123"}
+{"type": "key", "key": "a", "timestamp": "2026-12-30T20:50:02.456"}
+{"type": "key", "key": "Key.space", "timestamp": "2026-12-30T20:50:02.901"}
+```
+
+Schema:
+- Session start: `{"type": "session_start", "session": <int>, "timestamp": "<ISO-8601 local datetime with milliseconds>"}`
+- Key press: `{"type": "key", "key": "<key name, e.g. a or Key.space>", "timestamp": "<ISO-8601 local datetime with milliseconds>"}`
+
+Passing any other value (for example `--format xml` or `--format JSONL`) exits with code `2` and an `invalid choice` message on stderr. Use a `.jsonl` extension for `jsonl` logs so file contents and extension stay clear (EpicLogger appends to whatever `--outfile` path you give).
+
+### `--check` (dry-run validation)
+`--check` validates all CLI flags and checks that the log file location is usable **without starting the keyboard listener**:
+- Checks flag syntax/values first via `argparse` (invalid `--interval`, `--max-keys` or `--format` exits `2` immediately).
+- Checks that the log file's parent directory exists and is a directory, that the log file can be opened for append, and on Linux/macOS sets `chmod 0600` on it.
+- Does **not** import `pynput`, does **not** require X11/a display, and writes **no** session markers or keys to the file (if the log file does not exist yet, an empty `0600` file is created; if it exists, its contents are untouched).
+- Prints `Check OK: log file '...' is writable (...). Listener not started.` and exits `0` on success (even with `--quiet`).
+- Prints `Error: Cannot use log file ...` to stderr and exits `1` on a bad/unwritable path.
+
+Example: `python3 EpicLogger/Epic.py --check --format jsonl --outfile ./logs/keys.jsonl`
+
 ### Exit codes
-- `0` — normal exit (`Esc`, `--max-keys` reached, or end of session).
-- `1` — runtime/environment error (e.g. missing `pynput`, missing permissions, cannot write or `chmod` log file).
-- `2` — invalid usage/arguments (e.g. `--interval 0`, `--max-keys 0`, `--max-keys -1` or `--max-keys abc`).
+- `0` — normal exit (`Esc`, `--max-keys` reached, end of session, or successful `--check`).
+- `1` — runtime/environment error (e.g. missing `pynput` during a real run, missing permissions, cannot write/`chmod` log file, or failed `--check` path validation).
+- `2` — invalid usage/arguments (e.g. `--interval 0`, `--max-keys 0`, `--max-keys abc` or `--format xml`).
 
 ## 5. Flow (flowchart)
 ```mermaid
 flowchart LR
     A[Parse CLI args] -->|invalid| E2[Error + Exit 2]
-    A -->|ok| B[Import pynput + check log path + chmod 0600]
+    A -->|--check| K[Validate log path + chmod 0600<br/>no pynput import, no listener]
+    K -->|ok| KOK[Print Check OK + Exit 0]
+    K -->|error| E1
+    A -->|run session| B[Import pynput + check log path + chmod 0600]
     B -->|error| E1[Error + Exit 1]
-    B -->|ok| C[Write session marker]
+    B -->|ok| C[Write session marker<br/>text or jsonl]
     C --> D[Start session]
 
     D --> L[Listener<br/>buffer keys, print unless quiet]
