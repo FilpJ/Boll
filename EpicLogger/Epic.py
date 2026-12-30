@@ -17,13 +17,14 @@ Press Esc to stop the listener and flush the remaining buffer to the log file.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 import threading
 from datetime import datetime
 from pathlib import Path
 
-__version__ = "1.1.1"
+__version__ = "1.2.0"
 
 # --------------------------------------------------------------------------
 # Configuration / defaults
@@ -108,6 +109,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="seconds between saving buffered keys to disk (default: 10)",
     )
     parser.add_argument(
+        "--max-keys",
+        type=int,
+        default=None,
+        metavar="N",
+        help="stop automatically after N logged keys without pressing Esc "
+        "(N must be a positive integer)",
+    )
+    parser.add_argument(
         "-q",
         "--quiet",
         action="store_true",
@@ -121,11 +130,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     # mention settings the user actually chose.
     args.outfile_flag = args.outfile is not None
     args.interval_flag = args.interval is not None
+    args.max_keys_flag = args.max_keys is not None
 
     interval = DEFAULT_SAVE_INTERVAL if args.interval is None else args.interval
     if not (interval > 0 and interval < float("inf")):
         parser.error("--interval must be a finite number greater than 0")
     args.interval = interval
+
+    if args.max_keys is not None and args.max_keys <= 0:
+        parser.error("--max-keys must be a positive integer greater than 0")
 
     args.outfile = Path(
         args.outfile if args.outfile is not None else DEFAULT_LOGFILE
@@ -136,8 +149,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def enable_ansi_on_windows() -> None:
     """Enable ANSI color code support on older Windows terminals."""
     if sys.platform == "win32":
-        import os
-
         os.system("")
 
 
@@ -169,11 +180,13 @@ def validate_environment(logfile: Path) -> None:
         raise NotADirectoryError(f"Log directory path is not a directory: {parent}")
 
     # Verify we can create/append to the logfile early (fail fast with clear code).
-    try:
-        with open(logfile, "a", encoding="utf-8"):
-            pass
-    except OSError:
-        raise
+    with open(logfile, "a", encoding="utf-8"):
+        pass
+
+    # Restrict log permissions to owner-only before any keys are written.
+    # Guarded by os.name so Windows (which has no POSIX chmod bits) is unaffected.
+    if os.name == "posix":
+        os.chmod(logfile, 0o600)
 
 
 def next_session_number(logfile: Path) -> int:
@@ -235,7 +248,11 @@ def saver_loop(*, logfile: Path, interval: float) -> None:
 
 
 def print_flag_notices(
-    *, outfile: Path | None, interval: float | None, quiet: bool
+    *,
+    outfile: Path | None,
+    interval: float | None,
+    quiet: bool,
+    max_keys: int | None = None,
 ) -> None:
     """Announce explicitly chosen CLI options (None means default/unspecified)."""
     # Quiet mode normally hides startup output, but announces itself once so
@@ -247,6 +264,9 @@ def print_flag_notices(
     if interval is not None:
         unit = "second" if interval == 1 else "seconds"
         print(f"  Save interval: {interval:g} {unit}")
+    if max_keys is not None:
+        unit = "key" if max_keys == 1 else "keys"
+        print(f"  Max keys: stop after {max_keys} {unit} (no Esc needed)")
 
 
 def key_name(key) -> str:
@@ -257,10 +277,12 @@ def key_name(key) -> str:
     return str(key)
 
 
-def make_handlers(*, keyboard_module, quiet: bool):
+def make_handlers(
+    *, keyboard_module, quiet: bool, max_keys: int | None = None
+):
     """Create pynput callback functions."""
 
-    def on_press(key) -> None:
+    def on_press(key) -> bool | None:
         global keys_logged
         name = key_name(key)
         if not quiet:
@@ -270,6 +292,15 @@ def make_handlers(*, keyboard_module, quiet: bool):
         with lock:
             buffer.append(f"{timestamp}  {name}\n")
             keys_logged += 1
+            reached_limit = max_keys is not None and keys_logged >= max_keys
+
+        # Returning False is pynput's documented way to stop the listener
+        # cleanly; main() still runs its finally-block to flush to disk.
+        if reached_limit:
+            if not quiet:
+                print(f"Max keys limit reached ({max_keys}). Exiting...")
+            return False
+        return None
 
     def on_release(key):
         if key == keyboard_module.Key.esc:
@@ -333,6 +364,7 @@ def main(argv: list[str] | None = None) -> int:
     print_flag_notices(
         outfile=logfile if args.outfile_flag else None,
         interval=interval if args.interval_flag else None,
+        max_keys=args.max_keys if args.max_keys_flag else None,
         quiet=quiet,
     )
 
@@ -344,7 +376,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     saver.start()
 
-    on_press, on_release = make_handlers(keyboard_module=keyboard_module, quiet=quiet)
+    on_press, on_release = make_handlers(
+        keyboard_module=keyboard_module, quiet=quiet, max_keys=args.max_keys
+    )
 
     exit_code = EXIT_OK
     try:
