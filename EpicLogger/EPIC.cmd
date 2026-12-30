@@ -27,16 +27,33 @@ REM 2. Create venv if it doesn't exist
 if not exist venv\Scripts\python.exe (
     echo Creating virtual environment...
     %PYCMD% -m venv venv
+    if errorlevel 1 (
+        powershell -NoProfile -Command "Write-Host 'Failed to create virtual environment.' -ForegroundColor Red"
+        pause
+        exit /b 1
+    )
 )
 
 REM 3. Install dependencies
 powershell -NoProfile -Command "Write-Host 'Installing dependencies...' -ForegroundColor DarkYellow"
 venv\Scripts\python.exe -m pip install --upgrade pip --quiet
+if errorlevel 1 (
+    powershell -NoProfile -Command "Write-Host 'Failed to upgrade pip.' -ForegroundColor Red"
+    pause
+    exit /b 1
+)
 venv\Scripts\python.exe -m pip install pynput --quiet
+if errorlevel 1 (
+    powershell -NoProfile -Command "Write-Host 'Failed to install pynput.' -ForegroundColor Red"
+    pause
+    exit /b 1
+)
 
 REM 4. Run the script
 powershell -NoProfile -Command "Write-Host '=== Starting keyboard tester ===' -ForegroundColor Yellow"
 venv\Scripts\python.exe Epic.py %*
+set "EXIT_CODE=%errorlevel%"
 
 echo.
 pause
+exit /b %EXIT_CODE%
