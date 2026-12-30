@@ -15,6 +15,8 @@ Guide for humans and coding agents working in this repository.
 - `EpicLogger/EPIC.cmd` — Windows launcher
 - `EpicLogger/README.md` — project documentation (usage, flags, flowchart, screenshot)
 - `EpicLogger/log.log` — local runtime output (ignored by git)
+- `skills/` — reusable Agent Skills (`security-review`, `pr-verification`) that guide AI agents
+- `tests/` — automated pytest tests (added with the verification workflow)
 
 ## Working rules
 - Keep changes small and focused.
@@ -57,6 +59,14 @@ python3 EpicLogger/Epic.py --outfile /tmp/epiclog.txt --interval 2
 5. Test invalid args (e.g. `--interval 0`) and confirm a clear error + non-zero exit.
 6. Test bad output path (e.g. `--outfile /nope/log.txt`) and confirm a clear error + non-zero exit.
 
+## Agent Skills workflow
+- Two reusable Agent Skills live in `skills/`:
+  - `skills/security-review/SKILL.md` — automated security checks plus guardrail review (no stealth, persistence or exfiltration).
+  - `skills/pr-verification/SKILL.md` — acceptance-criteria testing for flags, error handling and logging, plus PR evidence formatting.
+- When implementing or reviewing a PR, apply the relevant skills and follow their steps (run their commands, do not skip them).
+- In every PR created after these skills were introduced, include an `Agent Skills applied` section naming which skills were used, how they were applied, and the verification results.
+- Never state that a test passed unless it was actually run, and never write `No AI was used` when AI assisted.
+
 ## Git / PR expectations
 - Create a branch per change.
 - Write clear commit messages.
@@ -69,16 +79,20 @@ Always use this template for PR descriptions:
 
 ```markdown
 ## Purpose
-[What changed and why].
+Closes #[issue number]. [What changed and why].
 
 ## Created by
 Filip J
 
 ## AI usage
-[Tool] was used to [what]. / No AI was used.
+[Tool] was used to [what], and the human [reviewed/decided what].
 
 ## Tests before PR
 - [what you tested and the result]
+
+## Agent Skills applied
+- Skills used: `pr-verification` / `security-review` (or explain how verification was done for PRs that predate skills)
+- How applied and verified: [steps run and results]
 ```
 
 After implementing a change, always include a copy-paste-ready PR title and description in the terminal response, using the PR description template above so it can be pasted directly into GitHub.
