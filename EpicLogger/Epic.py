@@ -17,6 +17,7 @@ Press Esc to stop the listener and flush the remaining buffer to the log file.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -24,7 +25,7 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 # --------------------------------------------------------------------------
 # Configuration / defaults
@@ -117,6 +118,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "(N must be a positive integer)",
     )
     parser.add_argument(
+        "--format",
+        choices=("text", "jsonl"),
+        default=None,
+        help="log file format: 'text' (default) or 'jsonl' (one JSON object per line)",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="validate flags and log file readiness without importing pynput, "
+        "writing log entries or starting the keyboard listener, then exit",
+    )
+    parser.add_argument(
         "-q",
         "--quiet",
         action="store_true",
@@ -131,6 +144,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args.outfile_flag = args.outfile is not None
     args.interval_flag = args.interval is not None
     args.max_keys_flag = args.max_keys is not None
+    args.format_flag = args.format is not None
+    args.format = args.format if args.format is not None else "text"
 
     interval = DEFAULT_SAVE_INTERVAL if args.interval is None else args.interval
     if not (interval > 0 and interval < float("inf")):
@@ -189,15 +204,28 @@ def validate_environment(logfile: Path) -> None:
         os.chmod(logfile, 0o600)
 
 
-def next_session_number(logfile: Path) -> int:
+def next_session_number(logfile: Path, log_format: str = "text") -> int:
     """Find the next session number by scanning session markers in logfile."""
     highest = 0
     try:
         with open(logfile, "r", encoding="utf-8", errors="replace") as f:
             for line in f:
-                match = SESSION_MARKER_RE.match(line)
-                if match:
-                    highest = max(highest, int(match.group(1)))
+                if log_format == "jsonl":
+                    try:
+                        obj = json.loads(line)
+                    except ValueError:
+                        continue
+                    if (
+                        isinstance(obj, dict)
+                        and obj.get("type") == "session_start"
+                        and isinstance(obj.get("session"), int)
+                        and not isinstance(obj.get("session"), bool)
+                    ):
+                        highest = max(highest, obj["session"])
+                else:
+                    match = SESSION_MARKER_RE.match(line)
+                    if match:
+                        highest = max(highest, int(match.group(1)))
     except OSError:
         # The log file was already checked as writable; append mode means a
         # read failure here can't lose data, so just start at session 1.
@@ -205,12 +233,36 @@ def next_session_number(logfile: Path) -> int:
     return highest + 1
 
 
-def write_session_marker(*, logfile: Path) -> int:
-    """Append a 'Session N | timestamp' header to the shared log file."""
-    session = next_session_number(logfile)
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+def format_session_marker(session: int, now: datetime, log_format: str = "text") -> str:
+    """Return one formatted session-start line (including trailing newline)."""
+    if log_format == "jsonl":
+        payload = {
+            "type": "session_start",
+            "session": session,
+            "timestamp": now.isoformat(timespec="milliseconds"),
+        }
+        return json.dumps(payload, ensure_ascii=False) + "\n"
+    return f"=== Session {session} | {now.strftime('%Y-%m-%d %H:%M:%S')} ===\n"
+
+
+def format_key_line(name: str, now: datetime, log_format: str = "text") -> str:
+    """Return one formatted key-event line (including trailing newline)."""
+    if log_format == "jsonl":
+        payload = {
+            "type": "key",
+            "key": name,
+            "timestamp": now.isoformat(timespec="milliseconds"),
+        }
+        return json.dumps(payload, ensure_ascii=False) + "\n"
+    return f"{now.strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]}  {name}\n"
+
+
+def write_session_marker(*, logfile: Path, log_format: str = "text") -> int:
+    """Append a session-start record to the log file in the selected format."""
+    session = next_session_number(logfile, log_format)
+    line = format_session_marker(session, datetime.now(), log_format)
     with lock:
-        buffer.append(f"=== Session {session} | {timestamp} ===\n")
+        buffer.append(line)
     save_buffer(logfile=logfile)
     return session
 
@@ -253,6 +305,7 @@ def print_flag_notices(
     interval: float | None,
     quiet: bool,
     max_keys: int | None = None,
+    log_format: str | None = None,
 ) -> None:
     """Announce explicitly chosen CLI options (None means default/unspecified)."""
     # Quiet mode normally hides startup output, but announces itself once so
@@ -267,6 +320,8 @@ def print_flag_notices(
     if max_keys is not None:
         unit = "key" if max_keys == 1 else "keys"
         print(f"  Max keys: stop after {max_keys} {unit} (no Esc needed)")
+    if log_format is not None:
+        print(f"  Log format: {log_format}")
 
 
 def key_name(key) -> str:
@@ -278,7 +333,11 @@ def key_name(key) -> str:
 
 
 def make_handlers(
-    *, keyboard_module, quiet: bool, max_keys: int | None = None
+    *,
+    keyboard_module,
+    quiet: bool,
+    max_keys: int | None = None,
+    log_format: str = "text",
 ):
     """Create pynput callback functions."""
 
@@ -288,9 +347,9 @@ def make_handlers(
         if not quiet:
             print(f"{CYAN}Pressed:{RESET} {name}")
 
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+        line = format_key_line(name, datetime.now(), log_format)
         with lock:
-            buffer.append(f"{timestamp}  {name}\n")
+            buffer.append(line)
             keys_logged += 1
             reached_limit = max_keys is not None and keys_logged >= max_keys
 
@@ -329,8 +388,25 @@ def main(argv: list[str] | None = None) -> int:
     logfile: Path = args.outfile
     interval: float = args.interval
     quiet: bool = args.quiet
+    log_format: str = args.format
 
     enable_ansi_on_windows()
+
+    # Dry-run check: validate flags (already done by parse_args) and log path
+    # without importing pynput, starting the listener or writing log entries.
+    if args.check:
+        try:
+            validate_environment(logfile)
+        except OSError as exc:
+            eprint(f"Cannot use log file '{logfile}': {exc}")
+            return EXIT_RUNTIME_ERROR
+        max_keys_desc = str(args.max_keys) if args.max_keys is not None else "unlimited"
+        print(
+            f"Check OK: log file '{logfile}' is writable "
+            f"(interval={interval:g}s, format={log_format}, max_keys={max_keys_desc}). "
+            "Listener not started."
+        )
+        return EXIT_OK
 
     try:
         try:
@@ -351,7 +427,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Mark the start of this session in the shared log file before listening.
     try:
-        write_session_marker(logfile=logfile)
+        write_session_marker(logfile=logfile, log_format=log_format)
     except OSError as exc:
         eprint(f"Could not write session marker to '{logfile}': {exc}")
         return EXIT_RUNTIME_ERROR
@@ -365,6 +441,7 @@ def main(argv: list[str] | None = None) -> int:
         outfile=logfile if args.outfile_flag else None,
         interval=interval if args.interval_flag else None,
         max_keys=args.max_keys if args.max_keys_flag else None,
+        log_format=log_format if args.format_flag else None,
         quiet=quiet,
     )
 
@@ -377,7 +454,10 @@ def main(argv: list[str] | None = None) -> int:
     saver.start()
 
     on_press, on_release = make_handlers(
-        keyboard_module=keyboard_module, quiet=quiet, max_keys=args.max_keys
+        keyboard_module=keyboard_module,
+        quiet=quiet,
+        max_keys=args.max_keys,
+        log_format=log_format,
     )
 
     exit_code = EXIT_OK

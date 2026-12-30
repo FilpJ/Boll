@@ -17,9 +17,12 @@ Flödesschema över skriptets logik (same flowchart as in `EpicLogger/README.md`
 ```mermaid
 flowchart LR
     A[Parse CLI args] -->|invalid| E2[Error + Exit 2]
-    A -->|ok| B[Import pynput + check log path + chmod 0600]
+    A -->|--check| K[Validate log path + chmod 0600<br/>no pynput import, no listener]
+    K -->|ok| KOK[Print Check OK + Exit 0]
+    K -->|error| E1
+    A -->|run session| B[Import pynput + check log path + chmod 0600]
     B -->|error| E1[Error + Exit 1]
-    B -->|ok| C[Write session marker]
+    B -->|ok| C[Write session marker<br/>text or jsonl]
     C --> D[Start session]
 
     D --> L[Listener<br/>buffer keys, print unless quiet]
@@ -65,11 +68,22 @@ python3 EpicLogger/Epic.py --quiet
 
 # Stop automatically after 5 logged keys (no Esc needed)
 python3 EpicLogger/Epic.py --max-keys 5 --outfile /tmp/keys.log
+
+# Log as JSON Lines (one JSON object per line) and stop after 5 keys
+python3 EpicLogger/Epic.py --format jsonl --max-keys 5 --outfile /tmp/keys.jsonl
+
+# Dry-run check of flags and log file path (no listener, works without pynput/display)
+python3 EpicLogger/Epic.py --check --outfile /tmp/keys.jsonl --format jsonl
 ```
 
 Press **Esc** while running to stop the listener and save remaining buffered keys, or pass `--max-keys N` to stop automatically after `N` keys. The program also prints a short session summary on exit. On Linux/macOS the log file permissions are restricted to `0600` (owner read/write only) at startup.
 
-**Exit codes:** `0` = normal exit, `1` = runtime/environment error, `2` = invalid arguments/usage.
+**Exit codes:** `0` = normal exit (or `--check` passed), `1` = runtime/environment error (or `--check` log path invalid), `2` = invalid arguments/usage.
+
+### JSON Lines (`--format jsonl`) schema
+Each line is a self-contained JSON object:
+- `{"type": "session_start", "session": 1, "timestamp": "2026-12-30T20:50:01.123"}`
+- `{"type": "key", "key": "a", "timestamp": "2026-12-30T20:50:02.456"}`
 
 ## 4. Flags and options
 
@@ -80,6 +94,8 @@ Press **Esc** while running to stop the listener and save remaining buffered key
 | `-o PATH` | `--outfile PATH` | Path to the log file. Directory must exist and be writable. | `log.log` next to `Epic.py` |
 | `-i SEC` | `--interval SEC` | Seconds between saving buffered keys to disk. Must be a finite number greater than `0` (invalid values exit with code `2`). | `10` |
 | — | `--max-keys N` | Stop the listener cleanly after `N` logged keys without pressing `Esc`. `N` must be a positive integer (`0`, negative and non-integer values exit with code `2`). Buffer is flushed and session exits with `0`. | Off (until `Esc`) |
+| — | `--format text\|jsonl` | Log format: `text` (classic session headers + timestamped lines) or `jsonl` (JSON Lines: one JSON object per line with `type`, `timestamp`, plus `session` or `key`). Invalid choices exit `2`. | `text` |
+| — | `--check` | Dry-run: validate flags and log file path (directory exists, writable, `0600` on POSIX) without importing `pynput`, writing log entries or starting the listener. Exits `0` on success, `1` on bad path, `2` on invalid flags. | Off |
 | `-q` | `--quiet` | Suppress startup banner and per-key terminal output (still logs locally; errors are still shown). | Off |
 
 ## 5. Screenshot (EpicLogger running)
