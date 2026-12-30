@@ -1,0 +1,13 @@
+name: Runner Probe
+on:
+  push:
+    branches: [probe/runner2]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  probe22:
+    name: Probe ubuntu-22.04
+    runs-on: ubuntu-22.04
+    steps:
+      - run: echo "runner picked up $(uname -a)"
