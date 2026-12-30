@@ -98,6 +98,18 @@ Each line is a self-contained JSON object:
 | — | `--check` | Dry-run: validate flags and log file path (directory exists, writable, `0600` on POSIX) without importing `pynput`, writing log entries or starting the listener. Exits `0` on success, `1` on bad path, `2` on invalid flags. | Off |
 | `-q` | `--quiet` | Suppress startup banner and per-key terminal output (still logs locally; errors are still shown). | Off |
 
+### Automated tests (pytest)
+
+EpicLogger has a headless pytest suite in `tests/` covering CLI flags and exit codes (`0`/`1`/`2`), text/JSONL logging, session numbering, `--max-keys`/`Esc`/`Ctrl+C` stops, `--quiet`, `--check` dry-run (without `pynput`), log permissions (`0600`), buffer re-queuing on write failure and listener errors.
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest -q tests/
+```
+
+- Tests mock `pynput` and use temporary directories (`tmp_path`), so they need **no X11/display and no physical keyboard** and never write to `EpicLogger/log.log`.
+- CI runs this suite automatically via `.github/workflows/tests.yml` on pushes and pull requests to `main`.
+
 ## 5. Screenshot (EpicLogger running)
 
 <details>

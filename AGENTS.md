@@ -16,7 +16,10 @@ Guide for humans and coding agents working in this repository.
 - `EpicLogger/README.md` — project documentation (usage, flags, flowchart, screenshot)
 - `EpicLogger/log.log` — local runtime output (ignored by git)
 - `skills/` — reusable Agent Skills (`security-review`, `pr-verification`) that guide AI agents
-- `tests/` — automated pytest tests (added with the verification workflow)
+- `tests/` — automated pytest tests (`conftest.py`, `test_flags.py`, `test_logging.py`, `test_errors_and_check.py`; headless with mocked `pynput`)
+- `requirements-dev.txt` — dev-only dependencies (`pytest`)
+- `.github/workflows/tests.yml` — Tests CI workflow running pytest on push/PR to `main`
+- `.github/workflows/security.yml` — Security CI workflow (Bandit, pip-audit, Gitleaks)
 
 ## Working rules
 - Keep changes small and focused.
@@ -49,7 +52,16 @@ python3 EpicLogger/Epic.py --help
 
 # Run with custom output/interval
 python3 EpicLogger/Epic.py --outfile /tmp/epiclog.txt --interval 2
+
+# Install test dependencies and run the pytest suite (no display/keyboard needed)
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest -q tests/
 ```
+
+## Automated tests
+- Run `python3 -m pytest -q tests/` before opening a PR. Tests mock `pynput` (no X11/display or physical keyboard required) and write only to pytest `tmp_path` directories — they never touch `EpicLogger/log.log`.
+- CI runs the same suite via `.github/workflows/tests.yml` (`Tests / pytest (EpicLogger suite)`).
+- When adding or changing CLI flags, logging formats or exit codes, add/update tests in `tests/` and update this file and both READMEs.
 
 ## Manual test checklist
 1. Run `python3 EpicLogger/Epic.py --help` and confirm flags are shown.
