@@ -13,8 +13,10 @@ EpicLogger is a small Python tool that listens for key presses globally, prints 
   - `-v`, `--version` — show version.
   - `-o`, `--outfile` — choose the log file path.
   - `-i`, `--interval` — seconds between saving buffered keys to disk.
+  - `--max-keys N` — stop automatically after `N` logged keys (no `Esc` needed).
   - `-q`, `--quiet` — reduce terminal output.
 - Environment/error checks with clear error messages and exit codes.
+- Owner-only log permissions on Linux/macOS (`0600`, set at startup before any keys are written).
 - Launcher scripts for Linux and Windows.
 - Startup notices for explicitly chosen flags and a key-count summary on exit.
 - Session markers in the log file so consecutive runs in the same file stay distinguishable.
@@ -50,9 +52,16 @@ bash EPIC.sh --outfile ./my-log.txt --interval 2
 
 # Run without the banner or per-key output
 bash EPIC.sh --quiet
+
+# Test exactly 5 keys and stop automatically without pressing Esc
+bash EPIC.sh --max-keys 5 --outfile ./check.log
 ```
 
-Exit with `Esc` (normal exit) or `Ctrl+C` (interrupt and flush the buffer).
+Exit with `Esc` (normal exit), `Ctrl+C` (interrupt and flush the buffer), or automatically once `--max-keys N` keys have been logged.
+
+### `--max-keys N` and log privacy (`0600`)
+- `--max-keys N` stops the listener cleanly as soon as the Nth key press has been logged, flushes the remaining buffer to disk, prints the session summary and exits with code `0` (no `Esc` needed). `N` must be a positive integer; `0`, negative numbers and non-integers are rejected by `argparse` with exit code `2` before the listener starts. `Esc` and `Ctrl+C` still work at any time.
+- On POSIX systems (Linux/macOS), EpicLogger sets `chmod 0600` (`-rw-------`) on the log file during startup validation — both for newly created files and pre-existing log files — so only the owning user can read or write captured keystrokes. If permissions cannot be restricted (for example on a filesystem that does not support POSIX permissions), startup fails closed with exit code `1`. On Windows, `chmod` bits do not apply and the step is skipped.
 
 Startup prints a short notice for each flag you pass (for example,
 `Starting in quiet mode...`). Quiet mode only suppresses the banner and
@@ -71,22 +80,22 @@ for example:
 ```
 
 ### Exit codes
-- `0` — normal exit.
-- `1` — runtime/environment error (e.g. missing `pynput`, missing permissions, cannot write log file).
-- `2` — invalid usage/arguments (e.g. `--interval 0`).
+- `0` — normal exit (`Esc`, `--max-keys` reached, or end of session).
+- `1` — runtime/environment error (e.g. missing `pynput`, missing permissions, cannot write or `chmod` log file).
+- `2` — invalid usage/arguments (e.g. `--interval 0`, `--max-keys 0`, `--max-keys -1` or `--max-keys abc`).
 
 ## 5. Flow (flowchart)
 ```mermaid
 flowchart LR
     A[Parse CLI args] -->|invalid| E2[Error + Exit 2]
-    A -->|ok| B[Import pynput + check log path]
+    A -->|ok| B[Import pynput + check log path + chmod 0600]
     B -->|error| E1[Error + Exit 1]
     B -->|ok| C[Write session marker]
     C --> D[Start session]
 
     D --> L[Listener<br/>buffer keys, print unless quiet]
     D --> S[Saver thread<br/>flush buffer every interval]
-    L -->|Esc / Ctrl+C| F[Stop saver + final flush]
+    L -->|Esc / Ctrl+C / max-keys N| F[Stop saver + final flush]
     S -->|on stop| F
     F -->|ok| OK[Exit 0]
     F -->|error| E1
