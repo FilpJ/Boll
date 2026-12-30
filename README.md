@@ -98,3 +98,4 @@ Press **Esc** while running to stop the listener and save remaining buffered key
 - Full documentation (setup, flags, log format, flowchart, troubleshooting): [EpicLogger/README.md](./EpicLogger/README.md)
 - Vision: [VISION.md](./VISION.md)
 - Contributor/agent guide: [AGENTS.md](./AGENTS.md)
+- Agent Skills: [`skills/security-review`](./skills/security-review/SKILL.md) and [`skills/pr-verification`](./skills/pr-verification/SKILL.md)
