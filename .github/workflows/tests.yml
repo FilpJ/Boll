@@ -1,0 +1,35 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: pytest (EpicLogger suite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Belt-and-braces for headless runners; tests mock pynput so no X11 is used.
+      PYNPUT_BACKEND_KEYBOARD: dummy
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Run pytest suite
+        run: python -m pytest -v tests/

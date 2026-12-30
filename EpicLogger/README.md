@@ -141,6 +141,17 @@ flowchart LR
     F -->|ok| OK[Exit 0]
     F -->|error| E1
 ```
+### Automated tests (pytest)
+
+Run the automated test suite from the repository root (one level above `EpicLogger/`):
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest -q tests/
+```
+
+The tests cover flag validation (`0`/`1`/`2` exit codes), text and JSONL output schemas, session numbering, `--max-keys` and `Esc`/`Ctrl+C` handling, `--quiet`, `--check` dry-run (including without `pynput` installed), POSIX `0600` permissions, periodic/final buffer flushing and error paths. They mock `pynput` and write only into pytest temporary directories, so no display, keyboard or admin rights are needed and `EpicLogger/log.log` is never touched. The `.github/workflows/tests.yml` GitHub Actions workflow runs the same command on every push and pull request targeting `main`.
+
 ## Example / screenshots
 <details>
 <summary>Show Linux screenshot</summary>
